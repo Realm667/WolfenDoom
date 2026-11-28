@@ -126,13 +126,15 @@ class GateKeeper : Actor
 
 		A_SetSize(activationradius);
 
-		if (user_keyamount && skill < 2) // If skill 0-2
+		// Hidden death-rule skills share the campaign difficulty via ACSReturn.
+		int difficulty = G_SkillPropertyInt(SKILLP_ACSReturn);
+		if (user_keyamount && difficulty < 2)
 		{
 			double multiplier = 2. / 3; // Cut the amount down to 2/3 its value for each skill level
 			double newamt = user_keyamount;
 
 			// Reduce the amount by 1/3 for each skill level below normal
-			for (int i = 0; i < 2 - skill; i++) { newamt *= multiplier; }
+			for (int i = 0; i < 2 - difficulty; i++) { newamt *= multiplier; }
 
 			// Set the new amount - cap minimum at 1 so that the gates still have some purpose
 			user_keyamount = max(int(newamt), 1);

@@ -54,7 +54,7 @@ class BoAVisibility : CustomInventory
 				viewheightmod = 0;
 			}
 
-			double exposure = lightlevel * 0.35 + movespeed + noiselevel * 0.9 + extravisibility + viewheightmod - ((3 - skill) * 10);
+			double exposure = lightlevel * 0.35 + movespeed + noiselevel * 0.9 + extravisibility + viewheightmod - ((3 - G_SkillPropertyInt(SKILLP_ACSReturn)) * 10);
 			visibility = Clamp(int(exposure * 0.8), 0, 100);
 		} else { visibility = 0; }
 

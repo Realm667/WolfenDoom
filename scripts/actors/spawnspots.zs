@@ -101,7 +101,7 @@ class ActorSpawner : SwitchableDecoration
 			TNT1 A 1;
 			Loop;
 		Active:
-			"####" "#" 35 A_SetTics(Random[Spawn](1, 7 - skill) * 5);
+			"####" "#" 35 A_SetTics(Random[Spawn](1, 7 - G_SkillPropertyInt(SKILLP_ACSReturn)) * 5);
 			"####" "#" 0 { return ResolveState("Active.Spawn"); }
 		Active.Spawn:
 			"####" "#" 1 A_DoSpawns();

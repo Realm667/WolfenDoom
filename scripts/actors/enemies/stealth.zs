@@ -348,7 +348,7 @@ class SneakableGuardEyesIdle : StealthBase
 				// over time (so that you can't just stand there in front of them)
 				// This really only has an effect when a lot of enemies have you in sight
 				// all at the same time, otherwise the increments are too small to matter.
-				BoAVisibility(vis).extravisibility += 2.5 + 0.05 * skill;
+				BoAVisibility(vis).extravisibility += 2.5 + 0.05 * G_SkillPropertyInt(SKILLP_ACSReturn);
 			}
 
 			if (TargetIsHidden())
