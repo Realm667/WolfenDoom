@@ -329,12 +329,26 @@ class BoACampaignSkillMenu : StaticIconListMenu
 }
 class BoARespawnChoice : ListMenu
 {
+ int selectedSkill;
+ bool stayDead;
+
+ void StartCampaign() {
+  // Match the launcher, but only commit the rule after any difficulty confirmation.
+  CVar.GetCVar("sv_norespawn").SetInt(stayDead);
+  Menu.SetMenu('StartGame',selectedSkill);
+ }
  override bool MenuEvent(int key, bool fromController) {
   let origin=BoACampaignSkillMenu(mParentMenu);
+  if (key==MKEY_MBYes && origin) { StartCampaign(); return true; }
   if (key==MKEY_Enter && origin && mDesc.mSelectedItem>=0) {
    Name option=mDesc.mItems[mDesc.mSelectedItem].GetAction();
-   if(option=='BoAClassicMode' || option=='BoACheckpointMode' || option=='BoARestartMode') {
-    Menu.SetMenu(origin.originalAction,option=='BoARestartMode'?origin.restartSkill:option=='BoACheckpointMode'?origin.checkpointSkill:origin.classicSkill);
+   if(option=='BoAClassicMode' || option=='BoACheckpointMode' || option=='BoARestartMode' || option=='BoAManualMode') {
+    stayDead = option=='BoAManualMode';
+    selectedSkill = option=='BoARestartMode'?origin.restartSkill:option=='BoACheckpointMode'?origin.checkpointSkill:origin.classicSkill;
+    if (origin.originalAction=='StartGameConfirm') {
+     String prompt=AllSkills[selectedSkill].MustConfirmText;
+     Menu.StartMessage(prompt.Length()?prompt:StringTable.Localize("$NIGHTMARE"),0);
+    } else StartCampaign();
     return true;
    }
   }

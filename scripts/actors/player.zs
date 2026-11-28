@@ -763,6 +763,9 @@ class BoAPlayer : PlayerPawn
 		if (player.playerstate == PST_DEAD)
 		{
 			DeathThink ();
+			// The menu may enable respawning for the NEXT game one tic before
+			// this corpse is removed. Do not let held Use restart the old game.
+			if (manualDeath && !multiplayer) player.playerstate = PST_DEAD;
 			return;
 		}
 
@@ -1337,8 +1340,10 @@ class BoAPlayer : PlayerPawn
 		}
 	}
 
+	bool manualDeath;
 	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
 	{
+		manualDeath = !multiplayer && sv_norespawn;
 		String mod = (inflictor && inflictor.paintype) ? inflictor.paintype : MeansOfDeath; // Get the damage type
 
 		if (mod == "Pest") { AchievementTracker.CheckAchievement(PlayerNumber(), AchievementTracker.ACH_PESTS); }
