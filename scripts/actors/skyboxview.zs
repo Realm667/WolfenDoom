@@ -92,8 +92,13 @@ class SkyViewPointStatic : SkyViewPoint
 				let oldView = SkyViewPointStaticView(box);
 				if (sec.GetPortalType(plane) == SectorPortal.TYPE_SKYVIEWPOINT && ((setDefault && args[3] > 0) || box == self || (oldView && oldView.source == self)))
 				{
-					let picker = SpawnClientSide("BoAStaticSkyPicker");
-					if (picker) { picker.CurSector = sec; picker.args[0] = tid; picker.args[1] = plane == sector.ceiling ? 1 : 2; }
+					let picker = BoAStaticSkyPicker(SpawnClientSide("BoAStaticSkyPicker"));
+					if (picker)
+					{
+						picker.CurSector = sec; picker.args[0] = tid;
+						picker.args[1] = plane == sector.ceiling ? 1 : 2;
+						picker.guardPortal = true; picker.expectedPortal = sec.Portals[plane];
+					}
 				}
 			}
 		}
@@ -188,11 +193,18 @@ class BoAMapSkyPicker : SkyPicker replaces SkyPicker
 // CLIENTSIDE actor is forbidden and would affect unrelated map sky pickers.
 class BoAStaticSkyPicker : SkyPicker
 {
+	bool guardPortal;
+	int expectedPortal;
 	Default { +CLIENTSIDE }
 	override void PostBeginPlay() { SelectView(); }
 	override void Tick() { SelectView(); }
 	void SelectView()
 	{
+		// A map SkyPicker may have assigned a nested sky since BindViews queued us.
+		if (guardPortal && CurSector.Portals[args[1] == 1 ? sector.ceiling : sector.floor] != expectedPortal)
+		{
+			Destroy(); return;
+		}
 		let it = Level.CreateActorIterator(args[0], "SkyViewPointStatic");
 		let definition = args[0] ? SkyViewPointStatic(it.Next()) : null;
 		if (definition)
