@@ -234,7 +234,7 @@ class DebugEventHandler : StaticEventHandler
 		}
 		else if (e.name ~== "showskill")
 		{
-			Console.Printf("Skill: %d", skill);
+			Console.Printf("Campaign difficulty: %d (engine skill slot: %d)", G_SkillPropertyInt(SKILLP_ACSReturn), skill);
 		}
 		else if (e.name ~== "showspeed")
 		{
