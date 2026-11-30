@@ -24,6 +24,7 @@ namespace BladeOfAgonyLauncher
                 TestAtomicSave(root);
                 TestCaches(root);
                 TestStartModes();
+                TestUnboundSaveWarning(root);
                 TestCampaignIssues(root);
                 TestArchiveInvalidation(root);
                 TestCampaignLaunch(root);
@@ -37,6 +38,20 @@ namespace BladeOfAgonyLauncher
         private static void Require(bool condition, string message)
         {
             if (!condition) throw new Exception(message);
+        }
+
+        private static void TestUnboundSaveWarning(string root)
+        {
+            var save = new SavegameInfo { Path = Path.Combine(root, "unbound.zds"), GameWad = "boa.ipk3" };
+            var options = new LauncherOptions { BaseDirectory = root };
+            var result = SavegameService.Check(save, options);
+            Require(result.CanLaunch && result.Issues.Count == 1 &&
+                result.Issues[0].Severity == SaveCompatibilitySeverity.Warning &&
+                result.Issues[0].Message == "No launcher compatibility data was found for this save. The game version, engine and add-ons cannot be verified.",
+                "An unbound save should get a version-neutral advisory and remain playable.");
+            save.GameWad = "different.ipk3";
+            Require(!SavegameService.Check(save, options).CanLaunch,
+                "A missing compatibility record must not override a known game mismatch.");
         }
 
         private static void TestEngineMinimum(string root)

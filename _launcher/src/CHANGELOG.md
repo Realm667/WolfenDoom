@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.27
+
+- Explain missing save compatibility data without suggesting that a particular launcher version is required (#1763).
+
 ## 2.6.26
 
 - Offer "Do nothing" when starting a single-player chapter or mission: stay dead, then load a save or leave through the menu (#1758).

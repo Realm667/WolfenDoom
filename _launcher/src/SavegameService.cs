@@ -253,7 +253,7 @@ namespace BladeOfAgonyLauncher
             string bindingPath = save.Path + BindingSuffix;
             if (!File.Exists(bindingPath)) {
                 Add(result, SaveCompatibilitySeverity.Warning,
-                    "This legacy save has no v2.5 compatibility binding. Engine and add-on parity cannot be guaranteed.");
+                    "No launcher compatibility data was found for this save. The game version, engine and add-ons cannot be verified.");
                 return result;
             }
 
