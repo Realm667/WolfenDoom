@@ -51,5 +51,10 @@ Cheats are in **More Options**.
 For resolution, input devices, the renderer or the full engine settings search,
 choose **Full Options** under **UZDoom** instead. No configuration reset is needed.
 
+In a campaign, the difficulty sets which map objects appear. The death rule only
+changes what happens when you die. To check your difficulty, type `boa_skill`
+in the console. UZDoom's `skill` value is an internal slot: checkpoint and level
+restart use separate slots for the same five campaign difficulties.
+
 ## License
 This repository is for development and testing purposes. Contributions are welcome, but you are **NOT ALLOWED** to use any un-released material for your own projects without our permission!
