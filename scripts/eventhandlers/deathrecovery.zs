@@ -100,6 +100,27 @@ class BoADeathRecovery : StaticEventHandler
 
 class BoADeathRecoveryMenu : ListMenu
 {
+    override void Drawer()
+    {
+        // The native list, its cursor and its mouse hitboxes use clean 320x200
+        // menu coordinates. Anchor the radio-message frame to that same grid.
+        int cx = Screen.GetWidth() / 2, cy = Screen.GetHeight() / 2;
+        int sx = CleanXfac, sy = CleanYfac;
+        int halfWidth = 144;
+        DrawToHUD.DrawFrame("FRAME_", cx - halfWidth*sx, cy - 49*sy,
+            2*halfWidth*sx, 98*sy, 0x1b1b1b, 1, 0.94,
+            flags: DrawToHUD.TEX_NOSCALE, scale: sx);
+        Screen.Dim(0x909090, 0.65, cx - 128*sx, cy - 7*sy, 256*sx, sy);
+        if (mDesc.mSelectedItem >= 0)
+        {
+            double y = mDesc.mItems[mDesc.mSelectedItem].GetY();
+            Screen.Dim(0x808080, 0.25, cx - 128*sx,
+                int(cy + (y - 101)*sy), 256*sx, 16*sy);
+        }
+        Super.Drawer();
+    }
+
+
     override bool MenuEvent(int key, bool fromController)
     {
         if (key == MKEY_Enter && mDesc.mSelectedItem >= 0)

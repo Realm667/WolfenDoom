@@ -670,18 +670,24 @@ ListMenu "BoARespawnChoice"
 
 ListMenu "BoAMissingSave"
 {
- Font "SmallFont", "White", "Gold"
- StaticTextCentered 160, 44, "$BOA_REC_NOSAVE"
- Position 48, 68
+ Font "BigFont", "Red", "Gold"
+ StaticTextCentered 160, 59, "$BOA_DEATHMODE"
+ Font "SmallFont", "DarkGray", "LightGray"
+ StaticTextCentered 160, 75, "$BOA_REC_NOSAVE"
+ Position 63, 102
+ Linespacing 19
  TextItem "$BOA_DEATHRESTART", "1", "BoADeathConfirm"
  TextItem "$BOA_REC_MAINMENU", "2", "BoADeathMain"
  Class "BoADeathRecoveryMenu"
 }
 ListMenu "BoAMissingCheckpoint"
 {
- Font "SmallFont", "White", "Gold"
- StaticTextCentered 160, 44, "$BOA_REC_NOCHECK"
- Position 48, 68
+ Font "BigFont", "Red", "Gold"
+ StaticTextCentered 160, 59, "$BOA_DEATHMODE"
+ Font "SmallFont", "DarkGray", "LightGray"
+ StaticTextCentered 160, 75, "$BOA_REC_NOCHECK"
+ Position 63, 102
+ Linespacing 19
  TextItem "$BOA_REC_ATSTART", "1", "BoADeathConfirm"
  TextItem "$BOA_DEATHMANUAL", "2", "BoADeathCancel"
  Class "BoADeathRecoveryMenu"
