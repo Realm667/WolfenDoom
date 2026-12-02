@@ -766,6 +766,7 @@ class BoAPlayer : PlayerPawn
 			// The menu may enable respawning for the NEXT game one tic before
 			// this corpse is removed. Do not let held Use restart the old game.
 			if (manualDeath && !multiplayer) player.playerstate = PST_DEAD;
+			else BoADeathRecovery.CheckUse(self);
 			return;
 		}
 

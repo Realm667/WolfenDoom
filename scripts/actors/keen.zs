@@ -500,6 +500,11 @@ class CKWeapon : Weapon
 // Player class
 class KeenPlayer : PlayerPawn
 {
+	override void DeathThink()
+	{
+		Super.DeathThink();
+		BoADeathRecovery.CheckUse(self);
+	}
 	double aircontrol;
 
 	Actor povcamera;
