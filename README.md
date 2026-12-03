@@ -52,9 +52,16 @@ For resolution, input devices, the renderer or the full engine settings search,
 choose **Full Options** under **UZDoom** instead. No configuration reset is needed.
 
 In a campaign, the difficulty sets which map objects appear. The death rule only
-changes what happens when you die. To check your difficulty, type `boa_skill`
-in the console. UZDoom's `skill` value is an internal slot: checkpoint and level
-restart use separate slots for the same five campaign difficulties.
+changes what happens when you die.
+
+## Console reference
+
+To check which difficulty you're playing, type `boa_skill` in the console.
+It shows the campaign difficulty by name, followed by UZDoom's internal slot
+in parentheses. Typing `skill` on its own shows only that slot number.
+For example, on **Mein Leben!**, `skill` shows `4` for “Reload the last save”
+or “Do nothing”, `9` for checkpoint respawn, and `14` for level restart.
+All three mean **Mein Leben!**; a number above 4 does not mean a harder game.
 
 ## License
 This repository is for development and testing purposes. Contributions are welcome, but you are **NOT ALLOWED** to use any un-released material for your own projects without our permission!
