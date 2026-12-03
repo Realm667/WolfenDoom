@@ -148,7 +148,7 @@ namespace BladeOfAgonyLauncher
                 result.DeathModeTitle = Translate(translations, "BOA_DEATHMODE", "When you die");
                 result.ClassicLabel = Translate(translations, "BOA_DEATHCLASSIC", "Reload the last save");
                 result.StayDeadLabel = ModernLocalization.Load(ResolveContentLanguage(baseDirectory, language)).Get("Do nothing");
-                result.CheckpointLabel = Translate(translations, "BOA_DEATHCHECKPOINT", "Respawn at a checkpoint");
+                result.CheckpointLabel = Translate(translations, "BOA_DEATHCHECKPOINT", "Respawn at the last checkpoint");
                 result.SourceDescription = source;
                 if (result.Episodes.Count == 0 || result.Skills.Count == 0) {
                     throw new InvalidDataException(

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.28
+
+- Clarify that checkpoint respawn returns to the last checkpoint reached (#1766).
+
 ## 2.6.27
 
 - Explain missing save compatibility data without suggesting that a particular launcher version is required (#1763).
