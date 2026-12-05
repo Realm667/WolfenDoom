@@ -9,7 +9,7 @@ class Grenade_WGuard_Wounded: WGuard_Wounded replaces WGuard_Wounded
 		Goto WGuard_Wounded::Missile;
 	Grenade:
 		"####" "#" 15 A_FaceTarget;
-		"####" "#" 12 A_SpawnProjectile("VerySlowGrenade",24,16,frandom(-8,8),CMF_AIMDIRECTION);
+		"####" "#" 12 { BehaviourLastDitchThrow.Launch(self); }
 		//too exhausted to arcprojectile
 		Goto SeeLoop;
 	}

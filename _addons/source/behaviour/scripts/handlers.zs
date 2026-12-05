@@ -1,4 +1,17 @@
 
+class BehaviourLastDitchThrow : Object
+{
+	static play void Launch(Actor guard)
+	{
+		// Spawn normally so aim, speed and skill replacements still come from the thrower.
+		let grenade = guard.A_SpawnProjectile("VerySlowGrenade", 24, 16, frandom(-8, 8), CMF_AIMDIRECTION);
+		// A loose grenade is a hazard to everyone. Otherwise its explosion inherits
+		// the guard as its source and DONTHARMSPECIES protects nearby soldiers.
+		if (grenade) grenade.target = null;
+	}
+}
+
+
 class ComplexBehaviourHandler: EventHandler
 {
 	int showscratch[MAXPLAYERS];
@@ -18,7 +31,11 @@ class ComplexBehaviourHandler: EventHandler
 			di = e.Thing.GetDropItems();
 			while (di)
 			{
-				if (di.Name == "GrenadePickup" && !random(0, 7)) { e.Thing.A_SpawnProjectile("VerySlowGrenade",24,16,frandom(-8,8),CMF_AIMDIRECTION); return; }
+				if (di.Name == "GrenadePickup" && !random(0, 7))
+				{
+					BehaviourLastDitchThrow.Launch(e.Thing);
+					return;
+				}
 				di = di.Next;
 			}
 		}
