@@ -22,7 +22,6 @@
 
 class Soul : StackableInventory
 {
-	String msg;
 	bool large;
 	int loops, oldamount;
 	int user_amount;
@@ -81,7 +80,6 @@ class Soul : StackableInventory
 	{
 		Super.PostBeginPlay();
 
-		msg = PickupMsg;
 		oldamount = Amount;
 
 		if (user_amount) { Amount = user_amount; }
@@ -263,17 +261,19 @@ class Soul : StackableInventory
 
 	override String PickupMessage()
 	{
-		String msg = StringTable.Localize(msg);
+		// A merge can change the amount immediately before pickup, between ticks.
+		// Only ordinary souls merge. Runes and other subclasses have their own text.
+		String key = PickupMsg;
+		if (GetClassName() == "Soul" && Amount > 1) { key = Amount >= 25 ? "$SOUL_XBG" : "$SOUL_BG"; }
+		String msg = StringTable.Localize(key);
 		msg.Replace("%a", String.Format("%i", amount));
 
 		return msg;
 	}
 
-	// Update scale, sprite frame, and pickup message based on current Amount value
+	// Update scale and sprite frame based on current Amount value
 	void DoScaling()
 	{
-		if (Amount >= 25) { msg = StringTable.Localize("$SOUL_XBG"); }
-
 		// Set actual scale amounts
 		if (Amount < 3) // Scale small sprite up slightly when adding each soul
 		{
