@@ -165,14 +165,25 @@ class MessageLogMenu : GenericMenu
 		}
 	}
 
+	// Keep fractional positions for drawing. MouseEvent rounds at the hit box.
+	private double LogLeft()
+	{
+		return max(0, Screen.GetWidth() / 2 * (1 - (4./3) / Screen.GetAspectRatio())) + 10 * scaleX;
+	}
+
+	private double LogTop()
+	{
+		return Screen.GetHeight() * .0625;
+	}
+
 	override void Drawer()
 	{
 		if (lines.Size())
 		{
 			// Left-hand edge of the 4:3 box, plus 10px for left-hand padding
-			double xpos = max(0, Screen.GetWidth() / 2 * (1 - (4./3) / Screen.GetAspectRatio())) + 10 * scaleX;
+			double xpos = LogLeft();
 			int maxLine = min(lines.Size(), minLine + maxLines);
-			double ystart = Screen.GetHeight() * .0625;
+			double ystart = LogTop();
 			double ypos = ystart;
 			// Draw the messages
 			for (int line = minLine; line < maxLine; line++)
@@ -270,8 +281,8 @@ class MessageLogMenu : GenericMenu
 	override bool MouseEvent(int type, int mx, int my)
 	{
 		int totalHeight = int(Screen.GetHeight() * .875);
-		int scrollBarX = int(max(0, Screen.GetWidth() / 2 * (1 - (4./3) / Screen.GetAspectRatio())) + 10 * scaleX + msgWidth);
-		int upArrowY = int(Screen.GetHeight() * .0625);
+		int scrollBarX = int(LogLeft() + msgWidth);
+		int upArrowY = int(LogTop());
 		int upArrowHeight = 32 * CleanYFac_1;
 		int scrollBarY = upArrowY + 32 * CleanYFac_1;
 		int scrollBarWidth = 32 * CleanXFac_1;

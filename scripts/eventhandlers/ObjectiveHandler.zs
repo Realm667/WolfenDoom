@@ -29,6 +29,17 @@ class Objective : Thinker
 	transient ui Font Symbols;
 	int time, settime, fadetime;
 
+	// Message-only calls have no target. A missing entry may still be added.
+	private static ObjectiveHandler, int Resolve(String text, int order)
+	{
+		if (!text.length() && order == -1) { return null, -1; }
+
+		let handler = ObjectiveHandler.Get();
+		if (!handler) { return null, -1; }
+
+		return handler, handler.Find(text, order);
+	}
+
 	// This is how to set up objectives directly via ZSCript calls:
 	//  ACS: ScriptCall("Objective", "Add", text, num, false, false, true);
 	//  ZSCript: Objective.Add(text, order, num, false, false, true);
@@ -50,14 +61,12 @@ class Objective : Thinker
 			ObjectiveMessage.Init(null, "MO_ADDED", "OBJADD", "misc/objective_add");
 		}
 
-		if (!text.length() && order == -1) { return; }
-
-		ObjectiveHandler handler = ObjectiveHandler(EventHandler.Find("ObjectiveHandler"));
+		ObjectiveHandler handler;
+		int o;
+		[handler, o] = Resolve(text, order);
 		if (!handler) { return; }
 
 		Objective obj;
-
-		int o = handler.Find(text, order);
 		if (o == handler.objectives.Size())
 		{
 			obj = New("Objective");
@@ -94,16 +103,24 @@ class Objective : Thinker
 			BoACompass.Flash();
 		}
 
-		if (!text.length() && order == -1) { return; }
-
-		ObjectiveHandler handler = ObjectiveHandler(EventHandler.Find("ObjectiveHandler"));
+		ObjectiveHandler handler;
+		int o;
+		[handler, o] = Resolve(text, order);
 		if (!handler) { return; }
-
-		int o = handler.Find(text, order);
 		if (o == handler.objectives.Size()) { return; }
 
 		handler.objectives[o].complete = true;
 		handler.objectives[o].fadetime = 140;
+	}
+
+	ui bool IsHudRowVisible()
+	{
+		return text.length() && (!complete || fadetime > 0);
+	}
+
+	ui double HudRowScale()
+	{
+		return fadetime == -1 ? 1.0 : min(1.0, fadetime / 15.0);
 	}
 
 	ui virtual void DrawObjective(Font fnt, double x, double y, double w = 800, double h = 600, double alpha = 1.0, bool mode = 0)
@@ -162,6 +179,11 @@ class ObjectiveHandler : EventHandler
 	transient CVar alt;
 	transient CVar stats;
 
+	static clearscope ObjectiveHandler Get()
+	{
+		return ObjectiveHandler(EventHandler.Find("ObjectiveHandler"));
+	}
+
 	override void OnRegister()
 	{
 		SetOrder(-500); // Make sure other render overlays display on top of this one
@@ -209,7 +231,7 @@ class ObjectiveHandler : EventHandler
 		int pnum = mo.PlayerNumber();
 		if (pnum < 0 || mo is "KeenPlayer") { return; }
 
-		ObjectiveHandler handler = ObjectiveHandler(EventHandler.Find("ObjectiveHandler"));
+		ObjectiveHandler handler = ObjectiveHandler.Get();
 		if (!handler) { return; }
 
 		handler.active[pnum] = ++handler.active[pnum] % (2 + (handler.alt.GetInt() == 1));
@@ -284,58 +306,29 @@ class ObjectiveHandler : EventHandler
 		posx -= wide ? 140 : 100;
 		posy += destsize.y / 30;
 
-		// Draw primary objectives
-		//  Draw the title
-		screen.DrawText(SmallFont, Font.CR_UNTRANSLATED, posx, posy, primary, DTA_VirtualWidthF, destsize.x, DTA_VirtualHeightF, destsize.y, DTA_Alpha, alpha);
-		posy += lineheight;
-
-		int o = FindNext(false);
-		String unknown = StringTable.Localize("$Unknown");
-		
-		if (o != objectives.Size())
+		String unknown;
+		for (int group = 0; group < 2; group++)
 		{
-			//  Draw the objectives, in order
-			while (o != objectives.Size())
-			{
-				if (objectives[o].text.length())
-				{
-					objectives[o].DrawObjective(fnt, int(posx), int(posy), destsize.x, destsize.y, alpha); // Call each objective's internal drawing function
-					posy += lineheight;
-				}
-				o = FindNext(false, o);
-			}
-		}
-		else
-		{
-			// Draw 'Unknown' string
-			screen.DrawText(SmallFont, Font.CR_DARKGRAY, posx, posy, unknown, DTA_VirtualWidthF, destsize.x, DTA_VirtualHeightF, destsize.y, DTA_Alpha, alpha);
+			bool isSecondary = group == 1;
+			screen.DrawText(SmallFont, Font.CR_UNTRANSLATED, posx, posy, isSecondary ? secondary : primary, DTA_VirtualWidthF, destsize.x, DTA_VirtualHeightF, destsize.y, DTA_Alpha, alpha);
 			posy += lineheight;
-		}
 
-		// Draw secondary objectives
-		//  Draw the title
-		screen.DrawText(SmallFont, Font.CR_UNTRANSLATED, posx, posy, secondary, DTA_VirtualWidthF, destsize.x, DTA_VirtualHeightF, destsize.y, DTA_Alpha, alpha);
-		posy += lineheight;
-
-		//  Draw the objectives, in order
-		o = FindNext(true);
-
-		if (o != objectives.Size())
-		{
-			while (o != objectives.Size())
+			int o = FindNext(isSecondary);
+			if (!isSecondary) { unknown = StringTable.Localize("$Unknown"); }
+			if (o == objectives.Size())
 			{
-				if (objectives[o].text.length())
-				{
-					objectives[o].DrawObjective(fnt, posx, posy, destsize.x, destsize.y, alpha); // Call each objective's internal drawing function
-					posy += lineheight;
-				}
-				o = FindNext(true, o);
+				screen.DrawText(SmallFont, Font.CR_DARKGRAY, posx, posy, unknown, DTA_VirtualWidthF, destsize.x, DTA_VirtualHeightF, destsize.y, DTA_Alpha, alpha);
+				posy += lineheight;
+				continue;
 			}
-		}
-		else
-		{
-			// Draw 'Unknown' string
-			screen.DrawText(SmallFont, Font.CR_DARKGRAY, posx, posy, unknown, DTA_VirtualWidthF, destsize.x, DTA_VirtualHeightF, destsize.y, DTA_Alpha, alpha);
+
+			for (; o != objectives.Size(); o = FindNext(isSecondary, o))
+			{
+				if (!objectives[o].text.length()) { continue; }
+
+				objectives[o].DrawObjective(fnt, isSecondary ? posx : int(posx), isSecondary ? posy : int(posy), destsize.x, destsize.y, alpha);
+				posy += lineheight;
+			}
 		}
 	}
 }
@@ -358,7 +351,7 @@ class ObjectivesWidget : Widget
 
 	override bool IsVisible()
 	{
-		if (!handler) { handler = ObjectiveHandler(EventHandler.Find("ObjectiveHandler")); }
+		if (!handler) { handler = ObjectiveHandler.Get(); }
 
 		if (
 				(
@@ -381,7 +374,7 @@ class ObjectivesWidget : Widget
 
 	override Vector2 Draw()
 	{
-		if (!handler) { handler = ObjectiveHandler(EventHandler.Find("ObjectiveHandler")); }
+		if (!handler) { handler = ObjectiveHandler.Get(); }
 
 		Vector2 destsize = (320, 200);
 
@@ -405,18 +398,18 @@ class ObjectivesWidget : Widget
 			String line = StringTable.Localize(o.text, false);
 			boxwidth = max(boxwidth, fnt.StringWidth(line));
 
-			if (o.text.length() && (!o.complete || o.fadetime > 0))
+			if (o.IsHudRowVisible())
 			{
 				double height = lineheight;
 
 				if (!drawspace && o.secondary)
 				{
 					drawspace = true;
-					height *= 1.5 * (o.fadetime == -1 ? 1.0 : min(1.0, o.fadetime / 15.0));
+					height *= 1.5 * o.HudRowScale();
 				}
 				else
 				{
-					height *= o.fadetime == -1 ? 1.0 : min(1.0, o.fadetime / 15.0);
+					height *= o.HudRowScale();
 				}
 
 				count++;
@@ -465,40 +458,19 @@ class ObjectivesWidget : Widget
 
 		Vector2 drawpos = pos;
 
-		// Draw primary objectives
-		int o;
-		
-		//  Draw the primary objectives
-		o = handler.FindNext(false);
-		while (o != handler.objectives.Size())
+		for (int group = 0; group < 2; group++)
 		{
-			let ob = handler.objectives[o];
+			bool secondary = group == 1;
+			if (secondary && drawspace) { drawpos.y += lineheight / 2; }
 
-			if (ob.text.length() && (!ob.complete || ob.fadetime > 0))
+			for (int o = handler.FindNext(secondary); o != handler.objectives.Size(); o = handler.FindNext(secondary, o))
 			{
-				ob.DrawObjective(fnt, drawpos.x, drawpos.y, destsize.x, destsize.y, alpha, 1); // Call each objective's internal drawing function
-				double height = lineheight * (ob.fadetime == -1 ? 1.0 : min(1.0, ob.fadetime / 15.0));
-				drawpos.y += height;
+				let ob = handler.objectives[o];
+				if (!ob.IsHudRowVisible()) { continue; }
+
+				ob.DrawObjective(fnt, drawpos.x, drawpos.y, destsize.x, destsize.y, alpha, 1);
+				drawpos.y += lineheight * ob.HudRowScale();
 			}
-			o = handler.FindNext(false, o);
-		}
-
-		// Draw secondary objectives
-		if (drawspace) { drawpos.y += lineheight / 2; }
-
-		//  Draw the objectives, in order
-		o = handler.FindNext(true);
-		while (o != handler.objectives.Size())
-		{
-			let ob = handler.objectives[o];
-
-			if (ob.text.length() && (!ob.complete || ob.fadetime > 0))
-			{
-				ob.DrawObjective(fnt, drawpos.x, drawpos.y, destsize.x, destsize.y, alpha, 1); // Call each objective's internal drawing function
-				double height = lineheight * (ob.fadetime == -1 ? 1.0 : min(1.0, ob.fadetime / 15.0));
-				drawpos.y += height;
-			}
-			o = handler.FindNext(true, o);
 		}
 
 		if (count) { drawpos.y += lineheight / 2.0; }
