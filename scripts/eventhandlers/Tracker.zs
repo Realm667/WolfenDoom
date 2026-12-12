@@ -794,8 +794,10 @@ class AchievementTracker : StaticEventHandler
 			case ACH_IMPENETRABLE:  // Checked here in CheckSpecials function
 				if (!damaged[pnum]) { complete = true; }
 				break;
-			case ACH_PACIFIST:  // Checked here in CheckSpecials function. Currently includes all counted kills!
-				if (players[pnum].killcount == 0) { complete = true; }
+			case ACH_PACIFIST:
+				// Single-player killcount includes kills made by other monsters.
+				let mapStats = PersistentAchievementTracker(EventHandler.Find("PersistentAchievementTracker"));
+				complete = players[pnum].killcount == (mapStats ? mapStats.infightingKills : 0);
 				break;
 			case ACH_WATCHYOURSTEP: // Set up in the Nazi class's Die function
 				if (lastminedeath[pnum] == 0 || lastminedeath[pnum] > level.time - 5)
@@ -1113,6 +1115,21 @@ class AchievementTracker : StaticEventHandler
 // Persistent tracker to allow tracking certain stats across level changes
 class PersistentAchievementTracker : EventHandler
 {
+	// Local to this map and serialized with it, never copied to the next map.
+	int infightingKills;
+
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		// Use the lethal damage source: a source-less death can leave the
+		// victim's previous target in place in WorldThingDied.
+		if (multiplayer || e.Thing.health > 0 || e.Thing.bCorpse || !e.Thing.CountsAsKill()) { return; }
+		let killer = e.DamageSource;
+		if (killer && !killer.player && killer.bIsMonster && killer != e.Thing)
+		{
+			infightingKills++;
+		}
+	}
+
 	int pistolshots[MAXPLAYERS];
 	int knifekills[MAXPLAYERS];
 	int damaged[MAXPLAYERS];
