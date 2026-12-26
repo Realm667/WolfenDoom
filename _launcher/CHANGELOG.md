@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.29
+
+- Start outside Allied Headquarters without the opening cinematics by selecting
+  INTERMAP in Chapter 1's single-player mission list. Later scenes are unchanged (#1777).
+
 ## 2.6.28
 
 - Clarify that checkpoint respawn returns to the last checkpoint reached (#1766).

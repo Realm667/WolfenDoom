@@ -94,6 +94,7 @@ namespace BladeOfAgonyLauncher
         internal List<BoaEpisode> Episodes = new List<BoaEpisode>();
         internal List<BoaSkill> Skills = new List<BoaSkill>();
         internal List<BoaMap> KeenMaps = new List<BoaMap>();
+        internal BoaMap Headquarters;
         internal bool HasCheckpointMode;
         internal bool HasLevelRestart;
         internal string RestartLabel;
@@ -195,7 +196,7 @@ namespace BladeOfAgonyLauncher
                 "(?im)^\\s*map\\s+([A-Za-z0-9_]+)(?:\\s+lookup\\s+\"([^\"]+)\")?");
             foreach (Match match in mapMatches) {
                 string id = match.Groups[1].Value.ToUpperInvariant();
-                if (!IsCampaignMap(id) && !IsKeenMap(id)) {
+                if (!IsCampaignMap(id) && !IsKeenMap(id) && id != "INTERMAP") {
                     continue;
                 }
                 string key = match.Groups[2].Success
@@ -205,7 +206,9 @@ namespace BladeOfAgonyLauncher
                 map.Id = id;
                 map.NameKey = key;
                 map.DisplayName = Translate(translations, key, id);
-                if (IsKeenMap(id)) KeenMaps.Add(map);
+                // A single-player entry point, not a mission or co-op map.
+                if (id == "INTERMAP") Headquarters = map;
+                else if (IsKeenMap(id)) KeenMaps.Add(map);
                 else maps[id] = map;
             }
 

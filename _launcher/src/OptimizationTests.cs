@@ -290,7 +290,7 @@ namespace BladeOfAgonyLauncher
             Require(compilerProcess.ExitCode == 0, "Engine fixture compilation failed.");
             compilerProcess.Dispose();
             ZipText(Path.Combine(root, "boa.ipk3"), "mapinfo.txt",
-                "map C1M1 { levelnum = 1 name = \"Test\" }\nmap C1M2 { levelnum = 2 name = \"Second\" }\nmap C2M1 { levelnum = 3 name = \"Third\" }\nepisode C1M1\n{\nname = \"Chapter One\"\n}\nepisode C2M1\n{\nname = \"Chapter Two\"\n}\nskill normal\n{\nname = \"Normal\"\n}\n");
+                "map INTROMAP {}\nmap INTERMAP {}\nmap C1M1 { levelnum = 1 name = \"Test\" }\nmap C1M2 { levelnum = 2 name = \"Second\" }\nmap C2M1 { levelnum = 3 name = \"Third\" }\nepisode INTROMAP\n{\nname = \"Chapter One\"\n}\nepisode C2M1\n{\nname = \"Chapter Two\"\n}\nskill normal\n{\nname = \"Normal\"\n}\n");
             string saveDirectory = Path.Combine(root, "save");
             Directory.CreateDirectory(saveDirectory);
             string savePath = Path.Combine(saveDirectory, "save00.zds");
@@ -314,6 +314,15 @@ namespace BladeOfAgonyLauncher
             options.DisplacementTextures = false;
             options.SinglePlayerStartMap = "C1M1";
             options.Save();
+            LauncherOptions hqStart = options.Snapshot();
+            hqStart.DirectStart = true;
+            hqStart.SinglePlayerStartMap = "INTERMAP";
+            var hqArgs = LauncherCommand.BuildArguments(hqStart);
+            Require(hqArgs.Contains("+map") && hqArgs[hqArgs.IndexOf("+map") + 1] == "INTERMAP" &&
+                hqArgs.Contains("+pukename") && hqArgs[hqArgs.IndexOf("+pukename") + 1] == "NOINTRO" &&
+                !hqArgs.Contains("boa_skipcinematics"), "HQ should skip only the arrival.");
+            hqStart.SinglePlayerStartMap = "INTROMAP";
+            Require(!LauncherCommand.BuildArguments(hqStart).Contains("NOINTRO"), "Chapter introduction was skipped.");
             EngineCapabilitySet capabilities = EngineCapabilities.Detect(root);
             Require(capabilities.Probed && capabilities.Password && capabilities.LoadGame && capabilities.Config,
                 "Concurrent stdout/stderr collection lost engine capabilities.");
@@ -441,13 +450,23 @@ namespace BladeOfAgonyLauncher
                 Require(!argv.Contains("-loadgame") &&
                     (argv.Contains("+map") || argv.Contains("-episode")),
                     "New Campaign retained the old save target.");
-                Require(argv.Contains("C1M1"), "From the beginning did not start the selected episode.");
+                Require(argv.Contains("INTROMAP"), "From the beginning did not start the selected episode.");
                 File.Delete(recorded);
                 ComboBox mission = (ComboBox)Find(window, "SingleMission");
+                Require(((BoaMap)mission.Items[1]).Id == "INTROMAP" && ((BoaMap)mission.Items[2]).Id == "INTERMAP",
+                    "Chapter 1 is missing the HQ entry after Introduction.");
+                mission.SelectedIndex = 2;
+                Click(window, "StartNewCampaign");
+                PumpUntil(delegate { return File.Exists(recorded); });
+                PumpUntil(delegate { return play.IsEnabled; });
+                argv = File.ReadAllLines(recorded);
+                Require(argv.Contains("INTERMAP") && argv.Contains("NOINTRO") && !argv.Contains("-loadgame"),
+                    "Selecting Allied Headquarters did not request the direct HQ start.");
+                File.Delete(recorded);
                 var deathMode = (ComboBox)Find(window, "SingleDeathMode");
                 Require(deathMode != null && deathMode.Items.Count == 2, "Even a classic-only game package must offer manual death.");
                 deathMode.SelectedValue = LauncherOptions.DeathAction.StayDead;
-                mission.SelectedIndex = 2;
+                mission.SelectedIndex = 4;
                 Require(AutomationProperties.GetItemStatus(play) == "MissionSelect", "Explicit mission did not select the direct start path.");
                 Click(window, "StartNewCampaign");
                 PumpUntil(delegate { return File.Exists(recorded); });
@@ -470,7 +489,7 @@ namespace BladeOfAgonyLauncher
                 Click(window, "ContinueCampaign");
                 PumpUntil(delegate { return File.Exists(recorded); });
                 PumpUntil(delegate { return play.IsEnabled; });
-                Require(File.ReadAllLines(recorded).Contains("-loadgame") && AutomationProperties.GetItemStatus(play) == "MissionSelect" && mission.SelectedIndex == 2, "Continue altered the mission selection.");
+                Require(File.ReadAllLines(recorded).Contains("-loadgame") && AutomationProperties.GetItemStatus(play) == "MissionSelect" && mission.SelectedIndex == 4, "Continue altered the mission selection.");
                 File.Delete(recorded);
                 ComboBox episode = (ComboBox)Find(window, "SingleEpisode");
                 episode.SelectedIndex = 1;
@@ -481,7 +500,7 @@ namespace BladeOfAgonyLauncher
                 Require(File.ReadAllLines(recorded).Contains("C2M1"), "Second episode starts the wrong map.");
                 File.Delete(recorded);
                 episode.SelectedIndex = 0;
-                Require(mission.SelectedIndex == 0 && windowOptions.SinglePlayerStartMap == "C1M1", "Returning to the first episode retained a stale mission.");
+                Require(mission.SelectedIndex == 0 && windowOptions.SinglePlayerStartMap == "INTROMAP", "Returning to the first episode retained a stale mission.");
                 mode.SelectedIndex = 0;
                 Require(!mission.IsEnabled && mission.SelectedIndex == 0 && AutomationProperties.GetItemStatus(play) == "MainMenu", "Main menu retained a direct mission target.");
                 Click(window, "StartNewCampaign");

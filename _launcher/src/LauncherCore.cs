@@ -636,7 +636,14 @@ namespace BladeOfAgonyLauncher
                 arguments.Add(skillNumber
                     .ToString(System.Globalization.CultureInfo.InvariantCulture));
                 arguments.Add("+map");
-                arguments.Add(LauncherOptions.NormalizeMapName(options.SinglePlayerStartMap));
+                string startMap = LauncherOptions.NormalizeMapName(options.SinglePlayerStartMap);
+                arguments.Add(startMap);
+                if (options.DirectStart && startMap == "INTERMAP" &&
+                        iwad.Equals("boa.ipk3", StringComparison.OrdinalIgnoreCase)) {
+                    // This map's startup hook skips only the HQ arrival sequence.
+                    arguments.Add("+pukename");
+                    arguments.Add("NOINTRO");
+                }
             } else if (options.NetworkMode == MultiplayerMode.Host) {
                 if (capabilities.Coop) {
                     arguments.Add("-coop");

@@ -133,6 +133,11 @@ namespace BladeOfAgonyLauncher
                     foreach (BoaMap map in episode.Maps) {
                         singleMap.Items.Add(map);
                         if (string.Equals(map.Id, selectedMap, StringComparison.OrdinalIgnoreCase)) singleMap.SelectedItem = map;
+                        if (map.Id == "INTROMAP" && contentCatalog.Headquarters != null) {
+                            BoaMap hq = contentCatalog.Headquarters;
+                            singleMap.Items.Add(hq);
+                            if (string.Equals(hq.Id, selectedMap, StringComparison.OrdinalIgnoreCase)) singleMap.SelectedItem = hq;
+                        }
                     }
                 }
                 if (singleMap.SelectedItem == null) singleMap.SelectedIndex = 0;
