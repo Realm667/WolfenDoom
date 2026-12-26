@@ -9,8 +9,8 @@ class MovementBoAPlayer: BoAPlayer
 		24.0, 0.02, 0.05, 0.04, 0.04, 0.2, 3.3, 0.2, 0.6, 14.0,
 		2.0};
 	const totalitems = 21;
-    int lastkey;
-	int time_l, time_r, cooldown;
+	const RollTapWindow = 10; // about 285 ms, measured from the first press
+	int lastkey, tapDirection, tapTime, cooldown;
 	int deltaroll;
 	Default
 	{
@@ -40,37 +40,33 @@ class MovementBoAPlayer: BoAPlayer
 		speed = Default.Speed * 100.0 / weight;
 	}
 	
-    void CheckForRoll()
-    {
-		//only when crouching at least a bit
-		int newkey = GetPlayerInput(MODINPUT_BUTTONS);
-		if (player.crouchfactor != 1 && newkey & BT_MOVELEFT)
+	void CheckForRoll()
+	{
+		int side = GetPlayerInput(MODINPUT_BUTTONS) & (BT_MOVELEFT | BT_MOVERIGHT);
+		int previous = lastkey;
+		lastkey = side;
+
+		// Require two distinct presses with a neutral interval. Holding a
+		// direction must never refresh the window or queue a roll.
+		if (player.crouchfactor == 1 || cooldown || side == (BT_MOVELEFT | BT_MOVERIGHT))
 		{
-			if (lastkey == 0 && time_l > 0 && !cooldown)
-			{ //Double tap, so roll to the left:
-				A_ChangeVelocity(0, 15, 0, CVF_RELATIVE);
-				cooldown = 64;
-				deltaroll = -360; //space this across 24 tics
-				lastkey = 0;
-			}
-			else { lastkey = -1; time_l = 16; }
+			tapTime = 0;
+			return;
 		}
-		else if (player.crouchfactor != 1 && newkey & BT_MOVERIGHT)
+		if (!side || side == previous) return;
+		if (previous || !tapTime || tapDirection != side)
 		{
-			if (lastkey == 0 && time_r > 0 && !cooldown)
-			{
-				A_ChangeVelocity(0, -15, 0, CVF_RELATIVE);
-				cooldown = 64;
-				deltaroll = 360;
-				lastkey = 0;
-			}
-			else { lastkey = 1; time_r = 16; }
+			tapDirection = side;
+			tapTime = RollTapWindow;
+			return;
 		}
-		else
-		{
-			lastkey = 0;
-		}
-    }
+
+		int direction = side == BT_MOVELEFT ? 1 : -1;
+		A_ChangeVelocity(0, 15 * direction, 0, CVF_RELATIVE);
+		deltaroll = -360 * direction;
+		cooldown = 64;
+		tapTime = 0;
+	}
 	
 	// Extend the current player tick so sector/water state and HUD data stay valid.
 	// Sprinting is handled by the base game's BoASprinting inventory effect.
@@ -83,8 +79,7 @@ class MovementBoAPlayer: BoAPlayer
 			WeightAdjustSpeed();
 			//WeightAdjustJumpSpeed();
 			if (health > 0) { CheckForRoll(); }
-			if (time_l > 0) { --time_l; }
-			if (time_r > 0) { --time_r; }
+			if (tapTime > 0) { --tapTime; }
 			if (cooldown > 0) { --cooldown; }
 			if (deltaroll > 0) { A_SetRoll((roll + 15) % 360, SPF_INTERPOLATE); deltaroll -= 15; }
 			else if (deltaroll < 0) { A_SetRoll((roll - 15) % 360, SPF_INTERPOLATE); deltaroll += 15; }
