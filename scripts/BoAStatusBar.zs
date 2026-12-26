@@ -249,6 +249,14 @@ override void Draw (int state, double TicFrac)
 	Super.Draw(state, TicFrac);
 
 	barstate = state;
+	// INTROMAP is entirely cinematic. Its cutscene token is cleared before
+	// the exit, and HQ sets its own a few tics later. Cover both ends of
+	// that gap, including fullscreen widgets drawn outside the main bar.
+	if (level.mapname == "INTROMAP" || (level.mapname == "INTERMAP" && level.maptime < 5))
+	{
+		return;
+	}
+
 	if (CPlayer.mo.FindInventory("CutsceneEnabled") || CPlayer.morphtics || level.maptime < 5)
 	{
 		if (automapactive || state == HUD_StatusBar)
