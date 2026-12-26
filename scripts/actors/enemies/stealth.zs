@@ -148,17 +148,10 @@ class StealthBase : Actor
 		{
 			sighttime = Max(0, sighttime - 10);
 
-			if (sighttime <= 0 && playernum > -1) // Once fully out of sight and 'forgotten', restore NOTARGET flag if the player has a disguise (added check since default for playernum is 0)
+			if (sighttime <= 0 && playernum > -1)
 			{
-				Actor previousPlayer = players[playernum].mo;
-				if (previousPlayer)
-				{
-					let disguise = DisguiseToken(previousPlayer.FindInventory("DisguiseToken", true));
-					if (disguise && disguise.bNoTarget && !previousPlayer.FindInventory("DisguiseFailToken", true))
-					{
-						players[playernum].cheats |= CF_NOTARGET;
-					}
-				}
+				// Forget only this observer's target. DisguiseToken.DoEffect
+				// restores concealment when the weapon and alert state allow it.
 				playernum = -1;
 			}
 		}
