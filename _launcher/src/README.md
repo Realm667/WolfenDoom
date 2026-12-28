@@ -1,6 +1,6 @@
 # Blade of Agony Launcher
 
-Version 2.6.29 is a modern WPF launcher for Blade of Agony and UZDoom 5.0.3
+Version 2.6.30 is a modern WPF launcher for Blade of Agony and UZDoom 5.0.3
 or newer. It is a clean-room replacement for the original native launcher and
 remains portable: no installer or additional UI runtime is required on
 supported Windows systems.
@@ -29,8 +29,9 @@ game with build.bat and the add-ons with their builder remains recommended.
   when space permits and stacked on narrow
   windows or with larger text. Save previews retain a cropped 16:9 viewport.
 - New Campaign contains the Main menu / Chapter choice, followed by Chapter,
-  Difficulty and optional Mission select. Missions default to From the beginning;
-  changing the chapter resets this optional selection. Campaign fields remain
+  Difficulty and optional Mission select. Changing chapters selects the chapter's
+  opening map as a normal campaign start. Allied Headquarters skips the opening
+  cinematics but retains Douglas's welcome with the updated game. Campaign fields remain
   visible but disabled for Main menu. The action reads Open Main Menu or Start
   New Campaign according to the selection. Without a save, compact layouts put
   New Campaign first; the footer contains status only, with no global Play button.

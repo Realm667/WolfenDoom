@@ -262,21 +262,20 @@ namespace BladeOfAgonyLauncher
         private static void ApplyCampaignSelectionTranslations(ModernLocalization result, string language)
         {
             string[][] rows = {
-                new[] { "en", "Mission select (optional)", "From the beginning" },
-                new[] { "de", "Missionsauswahl (optional)", "Von Anfang an" },
-                new[] { "es", "Selecci\u00f3n de misi\u00f3n (opcional)", "Desde el principio" },
-                new[] { "fr", "Choix de mission (facultatif)", "Depuis le d\u00e9but" },
-                new[] { "it", "Selezione missione (opzionale)", "Dall'inizio" },
-                new[] { "ptb", "Sele\u00e7\u00e3o de miss\u00e3o (opcional)", "Desde o in\u00edcio" },
-                new[] { "tr", "G\u00f6rev se\u00e7imi (iste\u011fe ba\u011fl\u0131)", "Ba\u015ftan" },
-                new[] { "cs", "V\u00fdb\u011br mise (voliteln\u00fd)", "Od za\u010d\u00e1tku" },
-                new[] { "pl", "Wyb\u00f3r misji (opcjonalny)", "Od pocz\u0105tku" },
-                new[] { "ru", "\u0412\u044b\u0431\u043e\u0440 \u043c\u0438\u0441\u0441\u0438\u0438 (\u043d\u0435\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e)", "\u0421 \u0441\u0430\u043c\u043e\u0433\u043e \u043d\u0430\u0447\u0430\u043b\u0430" }
+                new[] { "en", "Mission select (optional)" },
+                new[] { "de", "Missionsauswahl (optional)" },
+                new[] { "es", "Selecci\u00f3n de misi\u00f3n (opcional)" },
+                new[] { "fr", "Choix de mission (facultatif)" },
+                new[] { "it", "Selezione missione (opzionale)" },
+                new[] { "ptb", "Sele\u00e7\u00e3o de miss\u00e3o (opcional)" },
+                new[] { "tr", "G\u00f6rev se\u00e7imi (iste\u011fe ba\u011fl\u0131)" },
+                new[] { "cs", "V\u00fdb\u011br mise (voliteln\u00fd)" },
+                new[] { "pl", "Wyb\u00f3r misji (opcjonalny)" },
+                new[] { "ru", "\u0412\u044b\u0431\u043e\u0440 \u043c\u0438\u0441\u0441\u0438\u0438 (\u043d\u0435\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e)" }
             };
             foreach (string[] row in rows) {
                 if (row[0] != language) continue;
                 result.values["Mission select (optional)"] = row[1];
-                result.values["From the beginning"] = row[2];
             }
         }
 

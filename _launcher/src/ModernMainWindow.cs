@@ -1251,11 +1251,12 @@ namespace BladeOfAgonyLauncher
                 options.OnDeath = (LauncherOptions.DeathAction)singleDeathMode.SelectedValue;
             options.ContinueCampaign = false;
             options.ContinueSavePath = null;
-            options.NewCampaign = episodeSelected && mission == null;
-            options.DirectStart = episodeSelected && mission != null;
             BoaEpisode episode = singleEpisode.SelectedItem as BoaEpisode;
+            bool chapterStart = mission == null || (episode != null && mission.Id == episode.StartMap);
+            options.NewCampaign = episodeSelected && chapterStart;
+            options.DirectStart = episodeSelected && !chapterStart;
             if (mission != null) options.SinglePlayerStartMap = mission.Id;
-            else if (episode != null && episode.Maps.Count > 0) options.SinglePlayerStartMap = episode.Maps[0].Id;
+            else if (episode != null) options.SinglePlayerStartMap = episode.StartMap;
             if (singleSkill != null && singleSkill.SelectedItem is BoaSkill) {
                 options.SinglePlayerSkill =
                     ((BoaSkill)singleSkill.SelectedItem).Number;

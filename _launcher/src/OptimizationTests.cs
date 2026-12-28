@@ -290,7 +290,7 @@ namespace BladeOfAgonyLauncher
             Require(compilerProcess.ExitCode == 0, "Engine fixture compilation failed.");
             compilerProcess.Dispose();
             ZipText(Path.Combine(root, "boa.ipk3"), "mapinfo.txt",
-                "map INTROMAP {}\nmap INTERMAP {}\nmap C1M1 { levelnum = 1 name = \"Test\" }\nmap C1M2 { levelnum = 2 name = \"Second\" }\nmap C2M1 { levelnum = 3 name = \"Third\" }\nepisode INTROMAP\n{\nname = \"Chapter One\"\n}\nepisode C2M1\n{\nname = \"Chapter Two\"\n}\nskill normal\n{\nname = \"Normal\"\n}\n");
+                "map INTROMAP {}\nmap INTERMAP {}\nmap C1M1 { levelnum = 1 name = \"Test\" }\nmap C1M2 { levelnum = 2 name = \"Second\" }\nmap C2M1 { levelnum = 3 name = \"Third\" }\nmap C3INTRO {}\nepisode INTROMAP\n{\nname = \"Chapter One\"\n}\nepisode C2M1\n{\nname = \"Chapter Two\"\n}\nepisode C3INTRO\n{\nname = \"Chapter Three\"\n}\nskill normal\n{\nname = \"Normal\"\n}\n");
             string saveDirectory = Path.Combine(root, "save");
             Directory.CreateDirectory(saveDirectory);
             string savePath = Path.Combine(saveDirectory, "save00.zds");
@@ -450,12 +450,15 @@ namespace BladeOfAgonyLauncher
                 Require(!argv.Contains("-loadgame") &&
                     (argv.Contains("+map") || argv.Contains("-episode")),
                     "New Campaign retained the old save target.");
-                Require(argv.Contains("INTROMAP"), "From the beginning did not start the selected episode.");
+                Require(argv.Contains("INTROMAP") && !argv.Contains("NOINTRO"), "Chapter 1 did not start normally.");
                 File.Delete(recorded);
                 ComboBox mission = (ComboBox)Find(window, "SingleMission");
-                Require(((BoaMap)mission.Items[1]).Id == "INTROMAP" && ((BoaMap)mission.Items[2]).Id == "INTERMAP",
+                Require(mission.Items.Count == 4 && ((BoaMap)mission.Items[0]).Id == "INTROMAP" && ((BoaMap)mission.Items[1]).Id == "INTERMAP",
                     "Chapter 1 is missing the HQ entry after Introduction.");
-                mission.SelectedIndex = 2;
+                var warning = (TextBlock)typeof(ModernMainWindow).GetField("campaignWarning", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window);
+                Require(warning.Visibility == Visibility.Collapsed && AutomationProperties.GetItemStatus(play) == "NewCampaign", "Chapter start treated as a mission skip.");
+                mission.SelectedIndex = 1;
+                Require(warning.Visibility == Visibility.Visible, "Direct HQ start lost the mission warning.");
                 Click(window, "StartNewCampaign");
                 PumpUntil(delegate { return File.Exists(recorded); });
                 PumpUntil(delegate { return play.IsEnabled; });
@@ -466,7 +469,7 @@ namespace BladeOfAgonyLauncher
                 var deathMode = (ComboBox)Find(window, "SingleDeathMode");
                 Require(deathMode != null && deathMode.Items.Count == 2, "Even a classic-only game package must offer manual death.");
                 deathMode.SelectedValue = LauncherOptions.DeathAction.StayDead;
-                mission.SelectedIndex = 4;
+                mission.SelectedIndex = 3;
                 Require(AutomationProperties.GetItemStatus(play) == "MissionSelect", "Explicit mission did not select the direct start path.");
                 Click(window, "StartNewCampaign");
                 PumpUntil(delegate { return File.Exists(recorded); });
@@ -489,15 +492,22 @@ namespace BladeOfAgonyLauncher
                 Click(window, "ContinueCampaign");
                 PumpUntil(delegate { return File.Exists(recorded); });
                 PumpUntil(delegate { return play.IsEnabled; });
-                Require(File.ReadAllLines(recorded).Contains("-loadgame") && AutomationProperties.GetItemStatus(play) == "MissionSelect" && mission.SelectedIndex == 4, "Continue altered the mission selection.");
+                Require(File.ReadAllLines(recorded).Contains("-loadgame") && AutomationProperties.GetItemStatus(play) == "MissionSelect" && mission.SelectedIndex == 3, "Continue altered the mission selection.");
                 File.Delete(recorded);
                 ComboBox episode = (ComboBox)Find(window, "SingleEpisode");
                 episode.SelectedIndex = 1;
-                Require(mission.SelectedIndex == 0 && mission.Items.Count == 2 && windowOptions.NewCampaign && windowOptions.SinglePlayerStartMap == "C2M1", "Episode change did not reset the mission to the correct beginning.");
+                Require(mission.SelectedIndex == 0 && mission.Items.Count == 1 && windowOptions.NewCampaign && windowOptions.SinglePlayerStartMap == "C2M1", "Episode change did not reset the mission to the correct beginning.");
                 Click(window, "StartNewCampaign");
                 PumpUntil(delegate { return File.Exists(recorded); });
                 PumpUntil(delegate { return play.IsEnabled; });
                 Require(File.ReadAllLines(recorded).Contains("C2M1"), "Second episode starts the wrong map.");
+                File.Delete(recorded);
+                episode.SelectedIndex = 2;
+                Require(mission.SelectedIndex == 0 && mission.Items.Count == 1 && windowOptions.NewCampaign && windowOptions.SinglePlayerStartMap == "C3INTRO", "Incorrect Chapter 3 default.");
+                Click(window, "StartNewCampaign");
+                PumpUntil(delegate { return File.Exists(recorded); });
+                PumpUntil(delegate { return play.IsEnabled; });
+                Require(File.ReadAllLines(recorded).Contains("C3INTRO"), "Third episode starts the wrong map.");
                 File.Delete(recorded);
                 episode.SelectedIndex = 0;
                 Require(mission.SelectedIndex == 0 && windowOptions.SinglePlayerStartMap == "INTROMAP", "Returning to the first episode retained a stale mission.");
@@ -558,7 +568,6 @@ namespace BladeOfAgonyLauncher
                         Require(language == "en" || ModernLocalization.Load(language).Get(key) != key, "Missing action translation: " + language);
                     string translated = ModernLocalization.Load(language).Get("Shared settings");
                     Require(language == "en" || translated != "Shared settings", "Missing shared-settings translation: " + language);
-                    Require(language == "en" || ModernLocalization.Load(language).Get("From the beginning") != "From the beginning", "Missing campaign-beginning translation: " + language);
                     Require(language == "en" || ModernLocalization.Load(language).Get("Mission select (optional)") != "Mission select (optional)", "Missing optional-mission translation: " + language);
                 }
                 using (ZipArchive zip = ZipFile.Open(savePath, ZipArchiveMode.Update)) {

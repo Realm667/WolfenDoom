@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.6.30
+
+- Select each chapter's actual opening map by default, without a duplicate
+  "From the beginning" choice or a mission-skip warning (#1785).
+- With the matching game update, direct HQ starts face Douglas and keep his
+  welcome while skipping the introductory cinematics (#1777).
+
 ## 2.6.29
 
 - Start outside Allied Headquarters without the opening cinematics by selecting

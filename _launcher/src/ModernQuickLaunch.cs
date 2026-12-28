@@ -127,12 +127,12 @@ namespace BladeOfAgonyLauncher
             syncingStartMode = true;
             try {
                 singleMap.Items.Clear();
-                singleMap.Items.Add(text.Get("From the beginning"));
                 BoaEpisode episode = (BoaEpisode)singleEpisode.SelectedItem;
                 if (episode != null) {
                     foreach (BoaMap map in episode.Maps) {
                         singleMap.Items.Add(map);
-                        if (string.Equals(map.Id, selectedMap, StringComparison.OrdinalIgnoreCase)) singleMap.SelectedItem = map;
+                        if (string.Equals(map.Id, selectedMap, StringComparison.OrdinalIgnoreCase) ||
+                                (singleMap.SelectedItem == null && map.Id == episode.StartMap)) singleMap.SelectedItem = map;
                         if (map.Id == "INTROMAP" && contentCatalog.Headquarters != null) {
                             BoaMap hq = contentCatalog.Headquarters;
                             singleMap.Items.Add(hq);
