@@ -1858,6 +1858,17 @@ Model StreetLight1Lit
 	FrameIndex MDLA B 0 0
 }
 
+// Keep MAPP A's sprite dimensions and pole position, with independent rear UVs.
+Model Maps_Pins1
+{
+	Path ""
+	Model 0 "models/mappin.md3"
+	Skin 0 "sprites/props/flags/MAPPA0.png"
+	FORCECULLBACKFACES
+	Scale 1.0 1.0 1.2
+	FrameIndex MAPP A 0 0
+}
+
 Model FlagWave
 {
 	Path "models/"
@@ -2070,10 +2081,11 @@ Model FlagWave_SS
 	FrameIndex MDLD R 0 95
 }
 
+// Keep the corner and the off-center design at the hoist on both sides.
 Model FlagWave_War
 {
 	Path "models/"
-	Model 0 "flagwave_twosided.md3"
+	Model 0 "flagwave_offset.md3"
 	FORCECULLBACKFACES
 	Skin 0 "naziflagskin2.jpg"
 	Scale 1.6 1.6 1.6
@@ -2287,7 +2299,7 @@ Model FlagWave_Gear
 Model FlagWave_State
 {
 	Path "models/"
-	Model 0 "flagwave_twosided.md3"
+	Model 0 "flagwave_state.md3"
 	FORCECULLBACKFACES
 	Skin 0 "naziflagskin3.jpg"
 	Scale 1.6 1.6 1.6
