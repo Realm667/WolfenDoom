@@ -246,7 +246,17 @@ override void Draw (int state, double TicFrac)
 {
 	CalcOffsets();
 
-	Super.Draw(state, TicFrac);
+	// UZDoom's DrawCrosshair is not virtual. Outside the training grounds
+	// keep the bar background, but leave aiming off and hints to BoA below.
+	if (level.mapname == "INTERMAP" && viewactive && CPlayer && CPlayer.camera
+		&& CPlayer.camera.player && !CPlayer.camera.FindInventory("HQTrainingCourse"))
+	{
+		if (state == HUD_StatusBar) RefreshBackground();
+	}
+	else
+	{
+		Super.Draw(state, TicFrac);
+	}
 
 	barstate = state;
 	// INTROMAP is entirely cinematic. Its cutscene token is cleared before
