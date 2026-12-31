@@ -56,6 +56,18 @@ class PrisonerDeco : PrisonerAgentTalk
 
 class PrisonerFree : DirtyDarren
 {
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		// The two dream appearances must stay in place until the scene
+		// scripts play ShootCapturedDarren or DreamDisappear.
+		if (level.mapname == "C3INTRO" && (tid == 6 || tid == 154))
+		{
+			bInvulnerable = true;
+			bDontBlast = true;
+		}
+	}
+
 	Default
 	{
 	//$Category Monsters (BoA)/NPCs
