@@ -1,11 +1,29 @@
 // Keep the wreck's registration on the same side as the intact Zeppelin (#1645).
-// Cover only the unwanted number; retain the existing damaged hull texture.
+// The two sides of the intact bow use opposite lettering on their skins.
+// Mirror only the name to match the port UVs and keep the weathered hull.
 Texture ZEPWNUM, 116, 64
 {
     Patch "models/LZ127c.png", -374, -96
+}
+Texture ZEPWNAME, 225, 48
+{
+    Patch "models/LZ127d.png", -155, -342
 }
 Texture ZEPWLEFT, 512, 512
 {
     Patch "models/LZ127d.png", 0, 0
     Patch ZEPWNUM, 374, 96
+    Patch ZEPWNAME, 155, 344 { FlipX }
+}
+
+// Interior fragments cross the name on the exterior UV atlas. Give them
+// a strip of weathered hull without lettering or a registration number.
+Texture ZEPWBLNK, 232, 60
+{
+    Patch "models/LZ127d.png", -152, -280
+}
+Texture ZEPWINNR, 512, 512
+{
+    Patch ZEPWLEFT, 0, 0
+    Patch ZEPWBLNK, 152, 336
 }
