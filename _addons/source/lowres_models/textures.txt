@@ -1,0 +1,27 @@
+// The wreck MD3 references ZEPWLEFT and ZEPWINNR by name. Its base-game
+// patches use 512px coordinates; the LowRes skins are 128px wide.
+Texture LRZNUM, 30, 16
+{
+    Patch "models/LZ127c.png", -93, -24
+}
+Texture LRZNAME, 56, 13
+{
+    Patch "models/LZ127d.png", -39, -85
+}
+Texture ZEPWLEFT, 128, 128
+{
+    Patch "models/LZ127d.png", 0, 0
+    Patch LRZNUM, 93, 24
+    Patch LRZNAME, 39, 86 { FlipX }
+}
+
+// Keep the interior fragments free of both markings.
+Texture LRZBLNK, 58, 15
+{
+    Patch "models/LZ127d.png", -38, -70
+}
+Texture ZEPWINNR, 128, 128
+{
+    Patch ZEPWLEFT, 0, 0
+    Patch LRZBLNK, 38, 84
+}
